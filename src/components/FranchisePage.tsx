@@ -19,6 +19,14 @@ import {
 import { SITE_CONFIG } from '../config/site';
 import { Reveal } from './Reveal';
 import { submitLeadEmail, buildMailtoHref } from '../utils/leadSubmission';
+import {
+  sanitizeNameInput,
+  sanitizePhoneInput,
+  sanitizeEmailInput,
+  validateName,
+  validatePhone,
+  validateEmail,
+} from '../utils/formValidation';
 
 interface FranchisePageProps {
   onGoAbout: () => void;
@@ -84,6 +92,8 @@ export const FranchisePage: React.FC<FranchisePageProps> = ({
   const [city, setCity] = useState('');
   const [model, setModel] = useState('Aceveda Cure™ — Panchakarma Mini Clinic');
   const [budget, setBudget] = useState('₹50L – ₹80L');
+  const [honeypot, setHoneypot] = useState('');
+  const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
   const [submitting, setSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
   const [submitted, setSubmitted] = useState(false);
@@ -96,6 +106,32 @@ export const FranchisePage: React.FC<FranchisePageProps> = ({
     city,
     model,
     budget,
+    website: honeypot,
+  };
+
+  const clearFieldError = (field: string) => {
+    setFieldErrors((prev) => {
+      if (!prev[field]) return prev;
+      const next = { ...prev };
+      delete next[field];
+      return next;
+    });
+  };
+
+  const validateSingleField = (field: 'firstName' | 'lastName' | 'email' | 'phone') => {
+    let err: string | null = null;
+    if (field === 'firstName') err = validateName(firstName, 'First name');
+    if (field === 'lastName') err = validateName(lastName, 'Last name');
+    if (field === 'email') err = validateEmail(email, true);
+    if (field === 'phone') err = validatePhone(phone);
+
+    setFieldErrors((prev) => {
+      const next = { ...prev };
+      if (err) next[field] = err;
+      else delete next[field];
+      return next;
+    });
+    return !err;
   };
 
   const scrollToForm = (presetModel?: string) => {
@@ -112,7 +148,14 @@ export const FranchisePage: React.FC<FranchisePageProps> = ({
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!firstName.trim() || !phone.trim() || submitting) return;
+    if (submitting || honeypot.trim()) return;
+
+    const okFirst = validateSingleField('firstName');
+    const okLast = validateSingleField('lastName');
+    const okEmail = validateSingleField('email');
+    const okPhone = validateSingleField('phone');
+    if (!okFirst || !okLast || !okEmail || !okPhone) return;
+
     setSubmitting(true);
     setSubmitError(null);
     const result = await submitLeadEmail(franchisePayload);
@@ -312,8 +355,20 @@ export const FranchisePage: React.FC<FranchisePageProps> = ({
                   ) : (
                     <form
                       onSubmit={handleSubmit}
+                      noValidate
                       className="rounded-[24px] bg-white text-[#261214] p-6 sm:p-8 grid grid-cols-1 sm:grid-cols-2 gap-4"
                     >
+                      {/* Invisible anti-bot honeypot field */}
+                      <input
+                        type="text"
+                        name="website"
+                        value={honeypot}
+                        onChange={(e) => setHoneypot(e.target.value)}
+                        tabIndex={-1}
+                        autoComplete="off"
+                        aria-hidden="true"
+                        className="hidden"
+                      />
                       <div>
                         <label className="block text-[11.5px] font-bold uppercase tracking-wider text-[#5c494b] mb-1.5">
                           First Name *
@@ -321,11 +376,25 @@ export const FranchisePage: React.FC<FranchisePageProps> = ({
                         <input
                           type="text"
                           required
+                          autoComplete="given-name"
                           value={firstName}
-                          onChange={(e) => setFirstName(e.target.value)}
+                          onChange={(e) => {
+                            setFirstName(sanitizeNameInput(e.target.value));
+                            clearFieldError('firstName');
+                          }}
+                          onBlur={() => validateSingleField('firstName')}
                           placeholder="First Name"
-                          className="w-full rounded-xl border border-[#7a1f1f]/18 px-3.5 py-2.5 text-[14px] focus:outline-none focus:border-[#7a1f1f]"
+                          className={`w-full rounded-xl border px-3.5 py-2.5 text-[14px] focus:outline-none ${
+                            fieldErrors.firstName
+                              ? 'border-red-600 bg-red-50/40 focus:border-red-600'
+                              : 'border-[#7a1f1f]/18 focus:border-[#7a1f1f]'
+                          }`}
                         />
+                        {fieldErrors.firstName && (
+                          <p className="mt-1 text-[11.5px] font-medium text-red-600">
+                            {fieldErrors.firstName}
+                          </p>
+                        )}
                       </div>
 
                       <div>
@@ -335,11 +404,25 @@ export const FranchisePage: React.FC<FranchisePageProps> = ({
                         <input
                           type="text"
                           required
+                          autoComplete="family-name"
                           value={lastName}
-                          onChange={(e) => setLastName(e.target.value)}
+                          onChange={(e) => {
+                            setLastName(sanitizeNameInput(e.target.value));
+                            clearFieldError('lastName');
+                          }}
+                          onBlur={() => validateSingleField('lastName')}
                           placeholder="Last Name"
-                          className="w-full rounded-xl border border-[#7a1f1f]/18 px-3.5 py-2.5 text-[14px] focus:outline-none focus:border-[#7a1f1f]"
+                          className={`w-full rounded-xl border px-3.5 py-2.5 text-[14px] focus:outline-none ${
+                            fieldErrors.lastName
+                              ? 'border-red-600 bg-red-50/40 focus:border-red-600'
+                              : 'border-[#7a1f1f]/18 focus:border-[#7a1f1f]'
+                          }`}
                         />
+                        {fieldErrors.lastName && (
+                          <p className="mt-1 text-[11.5px] font-medium text-red-600">
+                            {fieldErrors.lastName}
+                          </p>
+                        )}
                       </div>
 
                       <div>
@@ -349,11 +432,27 @@ export const FranchisePage: React.FC<FranchisePageProps> = ({
                         <input
                           type="email"
                           required
+                          inputMode="email"
+                          autoComplete="email"
+                          maxLength={120}
                           value={email}
-                          onChange={(e) => setEmail(e.target.value)}
+                          onChange={(e) => {
+                            setEmail(sanitizeEmailInput(e.target.value));
+                            clearFieldError('email');
+                          }}
+                          onBlur={() => validateSingleField('email')}
                           placeholder="you@company.com"
-                          className="w-full rounded-xl border border-[#7a1f1f]/18 px-3.5 py-2.5 text-[14px] focus:outline-none focus:border-[#7a1f1f]"
+                          className={`w-full rounded-xl border px-3.5 py-2.5 text-[14px] focus:outline-none ${
+                            fieldErrors.email
+                              ? 'border-red-600 bg-red-50/40 focus:border-red-600'
+                              : 'border-[#7a1f1f]/18 focus:border-[#7a1f1f]'
+                          }`}
                         />
+                        {fieldErrors.email && (
+                          <p className="mt-1 text-[11.5px] font-medium text-red-600">
+                            {fieldErrors.email}
+                          </p>
+                        )}
                       </div>
 
                       <div>
@@ -363,11 +462,27 @@ export const FranchisePage: React.FC<FranchisePageProps> = ({
                         <input
                           type="tel"
                           required
+                          inputMode="tel"
+                          autoComplete="tel"
+                          maxLength={16}
                           value={phone}
-                          onChange={(e) => setPhone(e.target.value)}
-                          placeholder="+91 98XXX XXXXX"
-                          className="w-full rounded-xl border border-[#7a1f1f]/18 px-3.5 py-2.5 text-[14px] focus:outline-none focus:border-[#7a1f1f]"
+                          onChange={(e) => {
+                            setPhone(sanitizePhoneInput(e.target.value));
+                            clearFieldError('phone');
+                          }}
+                          onBlur={() => validateSingleField('phone')}
+                          placeholder="98XXXXXXXX or +9198XXXXXXXX"
+                          className={`w-full rounded-xl border px-3.5 py-2.5 text-[14px] focus:outline-none ${
+                            fieldErrors.phone
+                              ? 'border-red-600 bg-red-50/40 focus:border-red-600'
+                              : 'border-[#7a1f1f]/18 focus:border-[#7a1f1f]'
+                          }`}
                         />
+                        {fieldErrors.phone && (
+                          <p className="mt-1 text-[11.5px] font-medium text-red-600">
+                            {fieldErrors.phone}
+                          </p>
+                        )}
                       </div>
 
                       <div>
@@ -409,7 +524,7 @@ export const FranchisePage: React.FC<FranchisePageProps> = ({
                         <input
                           type="text"
                           value={city}
-                          onChange={(e) => setCity(e.target.value)}
+                          onChange={(e) => setCity(sanitizeNameInput(e.target.value))}
                           placeholder="e.g. Hyderabad, Bengaluru, Pune, Chennai..."
                           className="w-full rounded-xl border border-[#7a1f1f]/18 px-3.5 py-2.5 text-[14px] focus:outline-none focus:border-[#7a1f1f]"
                         />

@@ -23,6 +23,42 @@ interface LeadRequestBody {
   consultType?: string;
   detail?: string;
   sourceUrl?: string;
+  website?: string;
+}
+
+function normalizePhone(raw: string): string {
+  const trimmed = raw.trim();
+  const hasPlus = trimmed.startsWith('+');
+  const digits = trimmed.replace(/\D/g, '').slice(0, 15);
+  return hasPlus ? `+${digits}` : digits;
+}
+
+function validateServerLead(
+  name: string,
+  phone: string,
+  email: string
+): string | null {
+  if (name.length < 2 || /https?:\/\/|www\./i.test(name)) {
+    return 'Please enter a valid full name.';
+  }
+
+  const digits = normalizePhone(phone).replace(/\D/g, '');
+  if (
+    digits.length < 10 ||
+    digits.length > 15 ||
+    /^(\d)\1+$/.test(digits) ||
+    (digits.length === 10 && !/^[6-9]\d{9}$/.test(digits)) ||
+    (digits.length === 12 && digits.startsWith('91') && !/^91[6-9]\d{9}$/.test(digits))
+  ) {
+    return 'Please enter a valid 10–15 digit mobile number.';
+  }
+
+  const emailRegex = /^[a-zA-Z0-9](?:[a-zA-Z0-9._%+-]{0,62}[a-zA-Z0-9])?@[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?(?:\.[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?)*\.[a-zA-Z]{2,}$/;
+  if (!email || email.includes('..') || !emailRegex.test(email)) {
+    return 'Please enter a valid email address.';
+  }
+
+  return null;
 }
 
 const INQUIRY_LABELS: Record<string, string> = {
@@ -87,17 +123,23 @@ export default async function handler(req: ApiRequest, res: ApiResponse): Promis
   }
 
   const payload = parseBody(req.body);
-  const kind = payload.kind && INQUIRY_LABELS[payload.kind] ? payload.kind : 'consult';
-  const inquiryLabel = INQUIRY_LABELS[kind];
-  const name = cleanValue(payload.name);
-  const phone = cleanValue(payload.phone);
-
-  if (!name || !phone) {
-    res.status(400).json({ ok: false, error: 'Name and phone number are required.' });
+  if (cleanValue(payload.website)) {
+    res.status(400).json({ ok: false, error: 'Invalid submission.' });
     return;
   }
 
+  const kind = payload.kind && INQUIRY_LABELS[payload.kind] ? payload.kind : 'consult';
+  const inquiryLabel = INQUIRY_LABELS[kind];
+  const name = cleanValue(payload.name);
+  const phone = normalizePhone(cleanValue(payload.phone));
   const email = cleanValue(payload.email);
+
+  const validationError = validateServerLead(name, phone, email);
+  if (validationError) {
+    res.status(400).json({ ok: false, error: validationError });
+    return;
+  }
+
   const city = cleanValue(payload.city);
   const model = cleanValue(payload.model);
   const budget = cleanValue(payload.budget);

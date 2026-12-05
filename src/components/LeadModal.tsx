@@ -13,6 +13,14 @@ import {
 } from 'lucide-react';
 import { SITE_CONFIG, TreatmentProgram } from '../config/site';
 import { submitLeadEmail, buildMailtoHref } from '../utils/leadSubmission';
+import {
+  sanitizeNameInput,
+  sanitizePhoneInput,
+  sanitizeEmailInput,
+  validateName,
+  validatePhone,
+  validateEmail,
+} from '../utils/formValidation';
 
 export type ModalMode = 'consult' | 'investor' | 'shop' | 'treatment' | 'doctors' | null;
 
@@ -39,6 +47,8 @@ export const LeadModal: React.FC<LeadModalProps> = ({
   const [consultType, setConsultType] = useState<'Online Video Consult' | 'In-Clinic Visit'>(
     'Online Video Consult'
   );
+  const [honeypot, setHoneypot] = useState('');
+  const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
   const [submitting, setSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
   const [submitted, setSubmitted] = useState(false);
@@ -47,6 +57,8 @@ export const LeadModal: React.FC<LeadModalProps> = ({
     setSubmitted(false);
     setSubmitting(false);
     setSubmitError(null);
+    setFieldErrors({});
+    setHoneypot('');
     if (presetContext) {
       setDetail(presetContext);
     } else if (mode === 'investor') {
@@ -76,11 +88,42 @@ export const LeadModal: React.FC<LeadModalProps> = ({
     city,
     consultType: mode === 'consult' ? consultType : undefined,
     detail,
+    website: honeypot,
+  };
+
+  const clearFieldError = (field: string) => {
+    setFieldErrors((prev) => {
+      if (!prev[field]) return prev;
+      const next = { ...prev };
+      delete next[field];
+      return next;
+    });
+  };
+
+  const validateSingleField = (field: 'name' | 'phone' | 'email') => {
+    let err: string | null = null;
+    if (field === 'name') err = validateName(name, 'Full name');
+    if (field === 'phone') err = validatePhone(phone);
+    if (field === 'email') err = validateEmail(email, true);
+
+    setFieldErrors((prev) => {
+      const next = { ...prev };
+      if (err) next[field] = err;
+      else delete next[field];
+      return next;
+    });
+    return !err;
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!name.trim() || !phone.trim() || submitting) return;
+    if (submitting || honeypot.trim()) return;
+
+    const okName = validateSingleField('name');
+    const okPhone = validateSingleField('phone');
+    const okEmail = validateSingleField('email');
+    if (!okName || !okPhone || !okEmail) return;
+
     setSubmitting(true);
     setSubmitError(null);
     const result = await submitLeadEmail(leadPayload);
@@ -331,7 +374,18 @@ export const LeadModal: React.FC<LeadModalProps> = ({
                     : 'Connect with Dr. Shreevarma’s panel of 100+ BAMS & BSMS specialists.'}
                 </p>
 
-                <form onSubmit={handleSubmit} className="mt-5 space-y-3.5">
+                <form onSubmit={handleSubmit} noValidate className="mt-5 space-y-3.5">
+                  {/* Invisible anti-bot honeypot field */}
+                  <input
+                    type="text"
+                    name="website"
+                    value={honeypot}
+                    onChange={(e) => setHoneypot(e.target.value)}
+                    tabIndex={-1}
+                    autoComplete="off"
+                    aria-hidden="true"
+                    className="hidden"
+                  />
                   {mode === 'consult' && (
                     <div className="grid grid-cols-2 gap-2.5 p-1 rounded-full bg-[#fdf8f5] border border-[#7a1f1f]/10">
                       {(['Online Video Consult', 'In-Clinic Visit'] as const).map((opt) => (
@@ -359,11 +413,25 @@ export const LeadModal: React.FC<LeadModalProps> = ({
                       <input
                         type="text"
                         required
+                        autoComplete="name"
                         value={name}
-                        onChange={(e) => setName(e.target.value)}
+                        onChange={(e) => {
+                          setName(sanitizeNameInput(e.target.value));
+                          clearFieldError('name');
+                        }}
+                        onBlur={() => validateSingleField('name')}
                         placeholder="Your full name"
-                        className="w-full rounded-xl border border-[#7a1f1f]/18 px-3.5 py-2.5 text-[14px] focus:outline-none focus:border-[#7a1f1f]"
+                        className={`w-full rounded-xl border px-3.5 py-2.5 text-[14px] focus:outline-none ${
+                          fieldErrors.name
+                            ? 'border-red-600 bg-red-50/40 focus:border-red-600'
+                            : 'border-[#7a1f1f]/18 focus:border-[#7a1f1f]'
+                        }`}
                       />
+                      {fieldErrors.name && (
+                        <p className="mt-1 text-[11.5px] font-medium text-red-600">
+                          {fieldErrors.name}
+                        </p>
+                      )}
                     </div>
                     <div>
                       <label className="block text-[12px] font-bold uppercase tracking-wider text-[#5c494b] mb-1">
@@ -372,26 +440,59 @@ export const LeadModal: React.FC<LeadModalProps> = ({
                       <input
                         type="tel"
                         required
+                        inputMode="tel"
+                        autoComplete="tel"
+                        maxLength={16}
                         value={phone}
-                        onChange={(e) => setPhone(e.target.value)}
-                        placeholder="+91 98XXX XXXXX"
-                        className="w-full rounded-xl border border-[#7a1f1f]/18 px-3.5 py-2.5 text-[14px] focus:outline-none focus:border-[#7a1f1f]"
+                        onChange={(e) => {
+                          setPhone(sanitizePhoneInput(e.target.value));
+                          clearFieldError('phone');
+                        }}
+                        onBlur={() => validateSingleField('phone')}
+                        placeholder="98XXXXXXXX or +9198XXXXXXXX"
+                        className={`w-full rounded-xl border px-3.5 py-2.5 text-[14px] focus:outline-none ${
+                          fieldErrors.phone
+                            ? 'border-red-600 bg-red-50/40 focus:border-red-600'
+                            : 'border-[#7a1f1f]/18 focus:border-[#7a1f1f]'
+                        }`}
                       />
+                      {fieldErrors.phone && (
+                        <p className="mt-1 text-[11.5px] font-medium text-red-600">
+                          {fieldErrors.phone}
+                        </p>
+                      )}
                     </div>
                   </div>
 
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
                     <div>
                       <label className="block text-[12px] font-bold uppercase tracking-wider text-[#5c494b] mb-1">
-                        Email
+                        Email *
                       </label>
                       <input
                         type="email"
+                        required
+                        inputMode="email"
+                        autoComplete="email"
+                        maxLength={120}
                         value={email}
-                        onChange={(e) => setEmail(e.target.value)}
+                        onChange={(e) => {
+                          setEmail(sanitizeEmailInput(e.target.value));
+                          clearFieldError('email');
+                        }}
+                        onBlur={() => validateSingleField('email')}
                         placeholder="you@example.com"
-                        className="w-full rounded-xl border border-[#7a1f1f]/18 px-3.5 py-2.5 text-[14px] focus:outline-none focus:border-[#7a1f1f]"
+                        className={`w-full rounded-xl border px-3.5 py-2.5 text-[14px] focus:outline-none ${
+                          fieldErrors.email
+                            ? 'border-red-600 bg-red-50/40 focus:border-red-600'
+                            : 'border-[#7a1f1f]/18 focus:border-[#7a1f1f]'
+                        }`}
                       />
+                      {fieldErrors.email && (
+                        <p className="mt-1 text-[11.5px] font-medium text-red-600">
+                          {fieldErrors.email}
+                        </p>
+                      )}
                     </div>
                     <div>
                       <label className="block text-[12px] font-bold uppercase tracking-wider text-[#5c494b] mb-1">
@@ -400,7 +501,7 @@ export const LeadModal: React.FC<LeadModalProps> = ({
                       <input
                         type="text"
                         value={city}
-                        onChange={(e) => setCity(e.target.value)}
+                        onChange={(e) => setCity(sanitizeNameInput(e.target.value))}
                         placeholder="Chennai / Coimbatore / Bengaluru"
                         className="w-full rounded-xl border border-[#7a1f1f]/18 px-3.5 py-2.5 text-[14px] focus:outline-none focus:border-[#7a1f1f]"
                       />

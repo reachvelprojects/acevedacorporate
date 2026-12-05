@@ -1,4 +1,5 @@
 import { SITE_CONFIG } from '../config/site';
+import { validateName, validatePhone, validateEmail } from './formValidation';
 
 export type LeadFormKind = 'franchise' | 'consult' | 'investor';
 
@@ -12,6 +13,7 @@ export interface LeadSubmissionPayload {
   budget?: string;
   consultType?: string;
   detail?: string;
+  website?: string;
 }
 
 export interface LeadSubmissionResult {
@@ -57,6 +59,19 @@ export function buildMailtoHref(payload: LeadSubmissionPayload): string {
 export async function submitLeadEmail(
   payload: LeadSubmissionPayload
 ): Promise<LeadSubmissionResult> {
+  if (payload.website?.trim()) {
+    return { ok: false, error: 'Spam check triggered.' };
+  }
+
+  const nameErr = validateName(payload.name);
+  if (nameErr) return { ok: false, error: nameErr };
+
+  const phoneErr = validatePhone(payload.phone);
+  if (phoneErr) return { ok: false, error: phoneErr };
+
+  const emailErr = validateEmail(payload.email || '', true);
+  if (emailErr) return { ok: false, error: emailErr };
+
   const sourceUrl =
     typeof window !== 'undefined' ? window.location.href : 'https://www.aceveda.co/';
 
