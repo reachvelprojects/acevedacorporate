@@ -32,4 +32,4 @@ Allow: /
 User-agent: Applebot-Extended
 Allow: /
 
-Sitemap: https://acevedacorporate.vercel.app/sitemap.xml
+Sitemap: https://www.aceveda.co/sitemap.xml

@@ -7,7 +7,7 @@ interface SeoHeadProps {
   route: SeoRoute;
 }
 
-const DEFAULT_BASE_URL = 'https://acevedacorporate.vercel.app';
+const DEFAULT_BASE_URL = 'https://www.aceveda.co';
 
 interface RouteSeoConfig {
   path: string;
@@ -26,7 +26,7 @@ const ROUTE_SEO: Record<SeoRoute, RouteSeoConfig> = {
       "Dr. Shreevarma's Aceveda (An EBG Group Company) integrates 25+ years of clinical Ayurveda & Siddha mastery with modern diagnostic care, Panchakarma therapy centers, 108+ GMP herbal formulations, and clinic partnerships across India.",
     keywords:
       'Aceveda, Dr. Shreevarma Aceveda, modern Ayurveda, Ayurvedic wellness clinic, Panchakarma center India, EBG Group Ayurveda, Siddha medicine, Chennai Ayurveda clinic, Coimbatore Ayurveda, Bengaluru Ayurveda, GMP Ayurvedic formulations',
-    ogImagePath: '/assets/hero-desktop-v2.jpg',
+    ogImagePath: '/assets/og-share-banner.jpg',
     ogType: 'website',
   },
   about: {

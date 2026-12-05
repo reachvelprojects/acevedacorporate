@@ -67,7 +67,7 @@ export async function submitLeadEmail(
     'Submitted Page':
       typeof window !== 'undefined'
         ? window.location.href
-        : 'https://acevedacorporate.vercel.app',
+        : 'https://www.aceveda.co',
   };
 
   if (payload.email?.trim()) {
