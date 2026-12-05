@@ -13,9 +13,12 @@ import {
   ShieldCheck,
   Sparkles,
   Phone,
+  Mail,
+  Loader2,
 } from 'lucide-react';
 import { SITE_CONFIG } from '../config/site';
 import { Reveal } from './Reveal';
+import { submitLeadEmail, buildMailtoHref } from '../utils/leadSubmission';
 
 interface FranchisePageProps {
   onGoAbout: () => void;
@@ -81,12 +84,25 @@ export const FranchisePage: React.FC<FranchisePageProps> = ({
   const [city, setCity] = useState('');
   const [model, setModel] = useState('Aceveda Cure™ — Panchakarma Mini Clinic');
   const [budget, setBudget] = useState('₹50L – ₹80L');
+  const [submitting, setSubmitting] = useState(false);
+  const [submitError, setSubmitError] = useState<string | null>(null);
   const [submitted, setSubmitted] = useState(false);
+
+  const franchisePayload = {
+    kind: 'franchise' as const,
+    name: `${firstName} ${lastName}`.trim(),
+    phone,
+    email,
+    city,
+    model,
+    budget,
+  };
 
   const scrollToForm = (presetModel?: string) => {
     if (presetModel) {
       setModel(presetModel);
       setSubmitted(false);
+      setSubmitError(null);
     }
     const el = document.getElementById('req-franchise');
     if (el) {
@@ -94,10 +110,18 @@ export const FranchisePage: React.FC<FranchisePageProps> = ({
     }
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!firstName.trim() || !phone.trim()) return;
-    setSubmitted(true);
+    if (!firstName.trim() || !phone.trim() || submitting) return;
+    setSubmitting(true);
+    setSubmitError(null);
+    const result = await submitLeadEmail(franchisePayload);
+    setSubmitting(false);
+    if (result.ok) {
+      setSubmitted(true);
+    } else {
+      setSubmitError(result.error || 'Could not submit inquiry right now.');
+    }
   };
 
   return (
@@ -259,9 +283,10 @@ export const FranchisePage: React.FC<FranchisePageProps> = ({
                       <h3 className="text-[24px] font-bold">Franchise Request Submitted</h3>
                       <p className="mt-2.5 text-[14.5px] text-[#5c494b] max-w-[440px] mx-auto leading-relaxed">
                         Thank you, <span className="font-semibold text-[#261214]">{firstName} {lastName}</span>.
-                        Our franchise advisory team will contact you at{' '}
-                        <span className="font-semibold text-[#261214]">{phone}</span> regarding{' '}
-                        <span className="font-semibold text-[#7a1f1f]">{model}</span> ({budget}).
+                        Your inquiry regarding <span className="font-semibold text-[#7a1f1f]">{model}</span> ({budget}) has
+                        been emailed to <span className="font-semibold text-[#261214]">{SITE_CONFIG.contact.email}</span>,
+                        and our advisory team will contact you at{' '}
+                        <span className="font-semibold text-[#261214]">{phone}</span>.
                       </p>
                       <div className="mt-6 flex flex-wrap gap-3 justify-center">
                         <a
@@ -390,13 +415,36 @@ export const FranchisePage: React.FC<FranchisePageProps> = ({
                         />
                       </div>
 
+                      {submitError && (
+                        <div className="sm:col-span-2 rounded-xl bg-[#f9eaea] border border-[#7a1f1f]/20 px-4 py-3 text-[13px] text-[#7a1f1f] flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                          <span>{submitError}</span>
+                          <a
+                            href={buildMailtoHref(franchisePayload)}
+                            className="inline-flex items-center gap-1.5 font-bold underline shrink-0"
+                          >
+                            <Mail className="w-3.5 h-3.5" />
+                            Send via Email App
+                          </a>
+                        </div>
+                      )}
+
                       <div className="sm:col-span-2 pt-2">
                         <button
                           type="submit"
-                          className="w-full inline-flex items-center justify-center gap-2 bg-[#7a1f1f] hover:bg-[#5e1616] text-white font-bold text-[15px] py-3.5 px-6 rounded-full transition-colors cursor-pointer"
+                          disabled={submitting}
+                          className="w-full inline-flex items-center justify-center gap-2 bg-[#7a1f1f] hover:bg-[#5e1616] disabled:opacity-65 text-white font-bold text-[15px] py-3.5 px-6 rounded-full transition-colors cursor-pointer"
                         >
-                          <span>Submit Franchise Inquiry</span>
-                          <ArrowUpRight className="w-4 h-4 text-[#f2c679]" />
+                          {submitting ? (
+                            <>
+                              <Loader2 className="w-4 h-4 animate-spin text-[#f2c679]" />
+                              <span>Sending to {SITE_CONFIG.contact.email}...</span>
+                            </>
+                          ) : (
+                            <>
+                              <span>Submit Franchise Inquiry</span>
+                              <ArrowUpRight className="w-4 h-4 text-[#f2c679]" />
+                            </>
+                          )}
                         </button>
                       </div>
                     </form>

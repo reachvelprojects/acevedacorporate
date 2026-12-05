@@ -8,8 +8,11 @@ import {
   ShoppingBag,
   Phone,
   MapPin,
+  Mail,
+  Loader2,
 } from 'lucide-react';
 import { SITE_CONFIG, TreatmentProgram } from '../config/site';
+import { submitLeadEmail, buildMailtoHref } from '../utils/leadSubmission';
 
 export type ModalMode = 'consult' | 'investor' | 'shop' | 'treatment' | 'doctors' | null;
 
@@ -36,10 +39,14 @@ export const LeadModal: React.FC<LeadModalProps> = ({
   const [consultType, setConsultType] = useState<'Online Video Consult' | 'In-Clinic Visit'>(
     'Online Video Consult'
   );
+  const [submitting, setSubmitting] = useState(false);
+  const [submitError, setSubmitError] = useState<string | null>(null);
   const [submitted, setSubmitted] = useState(false);
 
   useEffect(() => {
     setSubmitted(false);
+    setSubmitting(false);
+    setSubmitError(null);
     if (presetContext) {
       setDetail(presetContext);
     } else if (mode === 'investor') {
@@ -61,10 +68,28 @@ export const LeadModal: React.FC<LeadModalProps> = ({
 
   if (!mode) return null;
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const leadPayload = {
+    kind: mode === 'investor' ? ('investor' as const) : ('consult' as const),
+    name,
+    phone,
+    email,
+    city,
+    consultType: mode === 'consult' ? consultType : undefined,
+    detail,
+  };
+
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!name.trim() || !phone.trim()) return;
-    setSubmitted(true);
+    if (!name.trim() || !phone.trim() || submitting) return;
+    setSubmitting(true);
+    setSubmitError(null);
+    const result = await submitLeadEmail(leadPayload);
+    setSubmitting(false);
+    if (result.ok) {
+      setSubmitted(true);
+    } else {
+      setSubmitError(result.error || 'Could not submit inquiry right now.');
+    }
   };
 
   return (
@@ -250,8 +275,9 @@ export const LeadModal: React.FC<LeadModalProps> = ({
                   {mode === 'investor' ? 'Investor Inquiry Confirmed' : 'Consultation Request Received'}
                 </h3>
                 <p className="mt-2.5 text-[14.5px] text-[#5c494b] leading-relaxed">
-                  Thank you, <span className="font-semibold text-[#261214]">{name}</span>. Our{' '}
-                  {mode === 'investor' ? 'leadership & partnerships desk' : 'clinical care team'}{' '}
+                  Thank you, <span className="font-semibold text-[#261214]">{name}</span>. Your request
+                  has been emailed to <span className="font-semibold text-[#261214]">{SITE_CONFIG.contact.email}</span>,
+                  and our {mode === 'investor' ? 'leadership & partnerships desk' : 'clinical care team'}{' '}
                   will contact you shortly at{' '}
                   <span className="font-semibold text-[#261214]">{phone}</span>.
                 </p>
@@ -398,14 +424,37 @@ export const LeadModal: React.FC<LeadModalProps> = ({
                     />
                   </div>
 
+                  {submitError && (
+                    <div className="rounded-xl bg-[#f9eaea] border border-[#7a1f1f]/20 px-3.5 py-2.5 text-[12.5px] text-[#7a1f1f] flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                      <span>{submitError}</span>
+                      <a
+                        href={buildMailtoHref(leadPayload)}
+                        className="inline-flex items-center gap-1.5 font-bold underline shrink-0"
+                      >
+                        <Mail className="w-3.5 h-3.5" />
+                        Send via Email App
+                      </a>
+                    </div>
+                  )}
+
                   <button
                     type="submit"
-                    className="w-full mt-2 inline-flex items-center justify-center gap-2 bg-[#7a1f1f] hover:bg-[#5e1616] text-white font-bold text-[15px] py-3.5 px-6 rounded-full transition-colors cursor-pointer"
+                    disabled={submitting}
+                    className="w-full mt-2 inline-flex items-center justify-center gap-2 bg-[#7a1f1f] hover:bg-[#5e1616] disabled:opacity-65 text-white font-bold text-[15px] py-3.5 px-6 rounded-full transition-colors cursor-pointer"
                   >
-                    <span>
-                      {mode === 'investor' ? 'Request Investor Dossier' : 'Confirm Consultation Request'}
-                    </span>
-                    <ArrowUpRight className="w-4 h-4 text-[#f2c679]" />
+                    {submitting ? (
+                      <>
+                        <Loader2 className="w-4 h-4 animate-spin text-[#f2c679]" />
+                        <span>Sending to {SITE_CONFIG.contact.email}...</span>
+                      </>
+                    ) : (
+                      <>
+                        <span>
+                          {mode === 'investor' ? 'Request Investor Dossier' : 'Confirm Consultation Request'}
+                        </span>
+                        <ArrowUpRight className="w-4 h-4 text-[#f2c679]" />
+                      </>
+                    )}
                   </button>
                 </form>
               </div>
