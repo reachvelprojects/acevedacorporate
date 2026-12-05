@@ -177,19 +177,19 @@ export const CareEcosystemSection: React.FC<CareEcosystemSectionProps> = ({
       <section className="pt-12 pb-8 sm:pt-14 sm:pb-10 lg:pt-16 lg:pb-12 px-4 sm:px-6 lg:px-10 bg-white">
         <div className="max-w-[1260px] mx-auto">
           <Reveal>
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-10 items-start mb-10">
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-6 lg:gap-10 items-start mb-8 sm:mb-10 text-center lg:text-left">
               <div className="lg:col-span-6">
-                <span className="inline-block text-[13px] font-medium text-[#7a1f1f] mb-2">
+                <span className="inline-block text-[13px] font-medium text-[#7a1f1f] mb-1.5 sm:mb-2">
                   Aceveda Ayurveda
                 </span>
-                <h2 className="text-[30px] sm:text-[38px] lg:text-[42px] font-semibold tracking-[-0.028em] leading-[1.14] text-[#261214]">
+                <h2 className="text-[25px] sm:text-[36px] lg:text-[42px] font-semibold tracking-[-0.025em] leading-[1.18] text-[#261214]">
                   Redefining Wellness with
                   <span className="block">Ayurvedic Expertise</span>
                 </h2>
               </div>
 
               <div className="lg:col-span-6 lg:pt-2">
-                <p className="text-[16px] sm:text-[18px] leading-[1.6] text-[#261214]">
+                <p className="text-[14.5px] sm:text-[16.5px] lg:text-[18px] leading-[1.62] text-[#261214] max-w-[560px] mx-auto lg:mx-0">
                   Aceveda is a modern Ayurvedic wellness{' '}
                   <span className="italic font-medium text-[#7a1f1f]">brand under the EBG Group,</span>{' '}
                   uniting Dr. Shreevarma&apos;s 25+ years of clinical legacy to{' '}
@@ -250,26 +250,26 @@ export const CareEcosystemSection: React.FC<CareEcosystemSectionProps> = ({
 
           {/* Mid-Page Shop Redirect CTA Banner */}
           <Reveal variant="scale" delay={80}>
-            <div className="mt-10 rounded-[28px] aceveda-shop-banner p-6 sm:p-10 lg:p-11 overflow-hidden hairline-card">
-              <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
-                <div className="lg:col-span-7">
+            <div className="mt-10 rounded-[24px] sm:rounded-[28px] aceveda-shop-banner p-6 sm:p-10 lg:p-11 overflow-hidden hairline-card">
+              <div className="grid grid-cols-1 lg:grid-cols-12 gap-7 sm:gap-8 items-center">
+                <div className="lg:col-span-7 text-center lg:text-left">
                   <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white text-[#7a1f1f] text-[12px] font-bold uppercase tracking-wider mb-3">
                     <ShoppingBag className="w-3.5 h-3.5" />
                     108+ GMP Formulations
                   </span>
-                  <h3 className="text-[28px] sm:text-[36px] font-bold tracking-[-0.03em] leading-[1.14] text-[#261214]">
+                  <h3 className="text-[25px] sm:text-[34px] lg:text-[36px] font-bold tracking-[-0.03em] leading-[1.16] text-[#261214]">
                     Ready to heal with authentic{' '}
                     <span className="text-[#7a1f1f]">Ayurvedic remedies?</span>
                   </h3>
-                  <p className="mt-3 text-[15px] text-[#5c494b] max-w-[480px] leading-relaxed">
+                  <p className="mt-3 text-[14.5px] sm:text-[15px] text-[#5c494b] max-w-[480px] mx-auto lg:mx-0 leading-relaxed">
                     Explore classical capsules, rasayanams, and medicated oils through our dedicated
                     online pharmacy store.
                   </p>
-                  <div className="mt-6 flex flex-wrap items-center gap-3.5">
+                  <div className="mt-6 flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center justify-center lg:justify-start gap-3">
                     <button
                       type="button"
                       onClick={onShopClick}
-                      className="inline-flex items-center gap-2 bg-[#7a1f1f] hover:bg-[#5e1616] text-white font-semibold text-[15px] px-6 py-3.5 rounded-full transition-all shadow-sm cursor-pointer"
+                      className="w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-[#7a1f1f] hover:bg-[#5e1616] text-white font-semibold text-[14.5px] sm:text-[15px] px-6 py-3.5 rounded-full transition-all shadow-sm cursor-pointer"
                     >
                       <ShoppingBag className="w-4 h-4 text-[#f2c679]" />
                       <span>{SITE_CONFIG.shopLabel}</span>
@@ -278,7 +278,7 @@ export const CareEcosystemSection: React.FC<CareEcosystemSectionProps> = ({
                     <button
                       type="button"
                       onClick={() => onBookConsult('Prescription Guidance')}
-                      className="inline-flex items-center gap-2 text-[#261214] font-semibold text-[14px] px-4 py-3 rounded-full bg-white/80 hover:bg-white transition-colors cursor-pointer"
+                      className="w-full sm:w-auto inline-flex items-center justify-center gap-2 text-[#261214] font-semibold text-[14px] px-5 py-3.5 rounded-full bg-white/85 hover:bg-white transition-colors cursor-pointer"
                     >
                       <span>Book Doctor Consult</span>
                       <ArrowUpRight className="w-4 h-4 text-[#7a1f1f]" />
@@ -289,9 +289,9 @@ export const CareEcosystemSection: React.FC<CareEcosystemSectionProps> = ({
                 <div className="lg:col-span-5">
                   <div className="rounded-[20px] overflow-hidden shadow-md bg-white p-2">
                     <img
-                      src="/assets/cure-therapy.jpg"
-                      alt="Authentic Ayurvedic herbal remedies and Panchakarma suite"
-                      className="w-full aspect-[4/3] object-cover rounded-[14px]"
+                      src="/assets/aceveda-formulations.jpg"
+                      alt="Dr. Shreevarma's Aceveda 108+ GMP Ayurvedic Herbal Formulations"
+                      className="w-full aspect-[16/10] object-cover object-right rounded-[14px]"
                     />
                   </div>
                 </div>

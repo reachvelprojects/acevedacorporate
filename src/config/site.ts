@@ -82,11 +82,11 @@ export const SITE_CONFIG = {
     helplinePrimary: '+91 99942 11666',
     helplineSecondary: '+91 99942 44111',
     whatsappNumber: '919994211666',
-    email: 'healthcare@shreevarma.org',
-    investorEmail: 'partners@aceveda.com',
+    email: 'info@theebg.com',
+    investorEmail: 'info@theebg.com',
     hours: 'Mon – Sat, 10:00 AM – 7:00 PM IST',
     corporateAddress:
-      'No. 3/195, PRV Building, Parthasarathy Nagar, Mount Poonamallee High Road (Opp. MIOT Hospital), Manapakkam, Chennai – 600125',
+      'Knowledge City, 12th Floor, Dallas Center, Hitech City Main Rd, Silpa Gram Craft Village, Madhapur, Rai Durg, Hyderabad, Telangana 500032',
   },
 
   heroStats: {
@@ -190,7 +190,7 @@ export const SITE_CONFIG = {
       description:
         'Clinical-grade, hygienic therapy hubs offering 27+ classical procedures led by trained Vaidyas and certified Panchakarma therapists.',
       highlights: ['Abhyangam, Shirodhara & Pizhichil', 'Hospital-Grade Hygiene SOPs', 'Personalized Detox Plans'],
-      image: '/assets/cure-therapy.jpg',
+      image: '/assets/aceveda-cure-room.jpg',
     },
     {
       id: 'nest',
@@ -447,7 +447,7 @@ export const SITE_CONFIG = {
       readTime: '4 min read',
       excerpt:
         'How combining classical BAMS/BSMS diagnostics with standardized hygiene SOPs and digital ERP unlocks scalable multi-city clinics.',
-      image: '/assets/clinic-lounge.jpg',
+      image: '/assets/insight-franchise.jpg',
     },
     {
       title: 'Understanding Your Prakriti: Root-Cause Diagnosis Beyond Symptomatic Relief',
@@ -456,7 +456,7 @@ export const SITE_CONFIG = {
       readTime: '5 min read',
       excerpt:
         'Why two patients with identical lab markers require distinct Vata, Pitta, and Kapha dietary and herbal protocols.',
-      image: '/assets/care-consultation.jpg',
+      image: '/assets/insight-prakriti.jpg',
     },
     {
       title: 'Inside Aceveda’s 27+ Panchakarma Therapies: Precision Detox for Chronic Recovery',
@@ -465,7 +465,7 @@ export const SITE_CONFIG = {
       readTime: '4 min read',
       excerpt:
         'From Abhyangam and Shirodhara to Janu Basti—how structured cellular detoxification supports joint, skin, and gut health.',
-      image: '/assets/cure-therapy.jpg',
+      image: '/assets/insight-panchakarma.jpg',
     },
   ] as InsightPost[],
 };

@@ -179,8 +179,8 @@ export const FranchisePage: React.FC<FranchisePageProps> = ({
                 <div className="absolute -inset-6 hero-radial-glow pointer-events-none" />
                 <div className="relative rounded-[28px] overflow-hidden hairline-card bg-white p-2 shadow-xl">
                   <img
-                    src="/assets/clinic-lounge.jpg"
-                    alt="Flagship Aceveda Modern Ayurvedic Clinic Interior"
+                    src="/assets/aceveda-lounge.jpg"
+                    alt="Flagship Dr. Shreevarma's Aceveda Modern Ayurvedic Clinic Interior"
                     className="w-full aspect-[4/3] object-cover rounded-[20px]"
                   />
                   <div className="absolute bottom-5 left-5 right-5 rounded-[18px] bg-[#2a0c0e]/85 backdrop-blur-md p-4 text-white flex flex-wrap items-center justify-between gap-3">
@@ -440,7 +440,7 @@ export const FranchisePage: React.FC<FranchisePageProps> = ({
                 badge: 'Most Popular Format',
                 title: 'Aceveda Cure™',
                 modelOption: 'Aceveda Cure™ — Panchakarma Mini Clinic',
-                img: '/assets/cure-therapy.jpg',
+                img: '/assets/aceveda-cure-room.jpg',
                 desc: 'Modern mini-clinics combining certified doctors, hygienic Panchakarma therapy suites, and high-margin GMP formulations.',
                 stat: '50+ Clinics Target • High Repeat Care',
                 featured: true,
@@ -631,16 +631,16 @@ export const FranchisePage: React.FC<FranchisePageProps> = ({
       {/* 6. Bottom Franchise CTA Banner */}
       <section className="py-10 sm:py-12 px-4 sm:px-6 lg:px-10 bg-white">
         <Reveal variant="scale">
-          <div className="max-w-[1260px] mx-auto rounded-[28px] aceveda-prefooter-grad p-7 sm:p-12 shadow-[0_24px_50px_-24px_rgba(122,31,31,0.55)] flex flex-col lg:flex-row lg:items-center justify-between gap-6">
-            <div className="max-w-[660px]">
-              <h2 className="text-[28px] sm:text-[38px] font-bold tracking-[-0.03em] leading-[1.14] text-white">
+          <div className="max-w-[1260px] mx-auto rounded-[24px] sm:rounded-[28px] aceveda-prefooter-grad px-6 py-8 sm:p-12 shadow-[0_24px_50px_-24px_rgba(122,31,31,0.55)] flex flex-col lg:flex-row lg:items-center justify-between gap-6 text-center lg:text-left">
+            <div className="max-w-[660px] mx-auto lg:mx-0">
+              <h2 className="text-[24px] sm:text-[36px] font-semibold tracking-[-0.025em] leading-[1.18] text-white">
                 Launch an authentic Ayurvedic wellness franchise with Aceveda &amp; EBG Group.
               </h2>
             </div>
             <button
               type="button"
               onClick={() => scrollToForm()}
-              className="self-start lg:self-auto shrink-0 inline-flex items-center gap-2 bg-[#f2c679] hover:bg-[#e6b35e] text-[#261214] font-bold text-[15px] px-7 py-4 rounded-full shadow-md transition-colors cursor-pointer"
+              className="w-full sm:w-auto self-center lg:self-auto shrink-0 inline-flex items-center justify-center gap-2 bg-[#f2c679] hover:bg-[#e6b35e] text-[#261214] font-bold text-[14.5px] sm:text-[15px] px-7 py-3.5 sm:py-4 rounded-full shadow-md transition-colors cursor-pointer"
             >
               <span>Request Franchise</span>
               <ArrowUpRight className="w-4 h-4" />

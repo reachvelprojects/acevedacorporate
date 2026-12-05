@@ -29,10 +29,10 @@ export const TreatmentsGrid: React.FC<TreatmentsGridProps> = ({ onSelectTreatmen
             <Reveal key={item.id} delay={idx * 65} className="h-full">
               <div
                 onClick={() => onSelectTreatment(item)}
-                className="h-full group cursor-pointer rounded-[18px] bg-[#fcf7ef] hover:bg-[#f8efe3] p-3 pb-4 sm:p-3.5 sm:pb-5 flex flex-col items-center text-center transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_16px_34px_-18px_rgba(122,31,31,0.22)]"
+                className="h-full group cursor-pointer rounded-[18px] bg-[#fcf7ef] hover:bg-[#f8efe3] p-2.5 pb-4 sm:p-3.5 sm:pb-5 flex flex-col items-center text-center transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_16px_34px_-18px_rgba(122,31,31,0.22)]"
               >
                 {/* Clean Square Image Top */}
-                <div className="w-full aspect-square rounded-[14px] overflow-hidden mb-3.5 bg-white">
+                <div className="w-full aspect-square rounded-[14px] overflow-hidden mb-3 sm:mb-3.5 bg-white">
                   <img
                     src={item.image}
                     alt={item.title}
@@ -41,24 +41,24 @@ export const TreatmentsGrid: React.FC<TreatmentsGridProps> = ({ onSelectTreatmen
                 </div>
 
                 {/* Title & Concise Centered Description */}
-                <h3 className="text-[17px] sm:text-[18px] font-semibold tracking-[-0.015em] text-[#261214] leading-snug">
+                <h3 className="text-[15px] sm:text-[17px] lg:text-[18px] font-semibold tracking-[-0.015em] text-[#261214] leading-snug">
                   {item.title}
                 </h3>
-                <p className="mt-2 px-0.5 text-[12px] sm:text-[12.5px] leading-[1.55] text-[#5c494b] flex-1">
+                <p className="mt-1.5 sm:mt-2 px-0.5 text-[11.5px] sm:text-[12.5px] leading-[1.52] text-[#5c494b] flex-1">
                   {item.shortDesc}
                 </p>
 
-                {/* Centered Pill CTA */}
+                {/* Centered Single-Line Pill CTA */}
                 <button
                   type="button"
                   onClick={(e) => {
                     e.stopPropagation();
                     onSelectTreatment(item);
                   }}
-                  className="mt-4 inline-flex items-center justify-center gap-1.5 px-4 sm:px-5 py-2 sm:py-2.5 rounded-full bg-[#7a1f1f] hover:bg-[#5e1616] text-white text-[12.5px] sm:text-[13px] font-medium transition-colors cursor-pointer"
+                  className="mt-4 inline-flex items-center justify-center gap-1.5 whitespace-nowrap px-3.5 py-2 sm:px-5 sm:py-2.5 rounded-full bg-[#7a1f1f] hover:bg-[#5e1616] text-white text-[12px] sm:text-[13px] font-medium transition-colors cursor-pointer"
                 >
                   <span>Know More</span>
-                  <ArrowUpRight className="w-3.5 h-3.5 text-[#f2c679]" />
+                  <ArrowUpRight className="w-3.5 h-3.5 shrink-0 text-[#f2c679]" />
                 </button>
               </div>
             </Reveal>
