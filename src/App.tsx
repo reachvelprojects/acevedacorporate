@@ -6,16 +6,19 @@ import { ChiefDoctorSection } from './components/ChiefDoctorSection';
 import { CareEcosystemSection } from './components/CareEcosystemSection';
 import { InvestorSection } from './components/InvestorSection';
 import { LocationsAndTestimonials } from './components/LocationsAndTestimonials';
+import { AboutPage } from './components/AboutPage';
 import { FranchisePage } from './components/FranchisePage';
 import { Footer } from './components/Footer';
 import { LeadModal, ModalMode } from './components/LeadModal';
+import { SeoHead } from './components/SeoHead';
 import { SITE_CONFIG, TreatmentProgram } from './config/site';
 
-type ActiveRoute = 'home' | 'franchise';
+type ActiveRoute = 'home' | 'franchise' | 'about';
 
 function getRouteFromPath(): ActiveRoute {
-  if (typeof window !== 'undefined' && window.location.pathname.startsWith('/franchise')) {
-    return 'franchise';
+  if (typeof window !== 'undefined') {
+    if (window.location.pathname.startsWith('/franchise')) return 'franchise';
+    if (window.location.pathname.startsWith('/about')) return 'about';
   }
   return 'home';
 }
@@ -50,6 +53,14 @@ export function App() {
     window.setTimeout(() => {
       document.getElementById('req-franchise')?.scrollIntoView({ behavior: 'smooth' });
     }, 80);
+  };
+
+  const navigateToAbout = () => {
+    window.history.pushState(null, '', '/about');
+    setRoute('about');
+    window.setTimeout(() => {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }, 60);
   };
 
   const navigateToHome = (sectionId?: string) => {
@@ -90,8 +101,10 @@ export function App() {
 
   return (
     <div className="min-h-screen flex flex-col bg-white text-[#261214]">
+      <SeoHead route={route} />
       <Navbar
         onBookConsult={openConsult}
+        onNavigateAbout={navigateToAbout}
         onNavigateFranchise={navigateToFranchise}
         onNavigateHome={navigateToHome}
         onShopClick={handleShopClick}
@@ -100,8 +113,16 @@ export function App() {
       <main className="flex-1">
         {route === 'franchise' ? (
           <FranchisePage
-            onGoAbout={() => navigateToHome('about')}
+            onGoAbout={navigateToAbout}
             onBookConsult={() => openConsult()}
+          />
+        ) : route === 'about' ? (
+          <AboutPage
+            onBookConsult={openConsult}
+            onOpenDoctorsDirectory={openDoctorsDirectory}
+            onNavigateLocations={() => navigateToHome('locations')}
+            onNavigateFranchise={navigateToFranchise}
+            onShopClick={handleShopClick}
           />
         ) : (
           <>

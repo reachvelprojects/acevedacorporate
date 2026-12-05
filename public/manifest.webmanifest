@@ -1,0 +1,16 @@
+{
+  "name": "Dr. Shreevarma's Aceveda — Modern Ayurveda",
+  "short_name": "Aceveda",
+  "description": "Modern clinical Ayurveda & Siddha healthcare, Panchakarma clinics, 108+ GMP herbal formulations, and clinic franchises by EBG Group.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#7a1f1f",
+  "icons": [
+    {
+      "src": "/assets/aceveda-logo-transparent.png",
+      "sizes": "420x357",
+      "type": "image/png"
+    }
+  ]
+}

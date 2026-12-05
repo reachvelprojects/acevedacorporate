@@ -12,6 +12,7 @@ import { SITE_CONFIG } from '../config/site';
 
 interface NavbarProps {
   onBookConsult: (presetSpecialty?: string) => void;
+  onNavigateAbout: () => void;
   onNavigateFranchise: () => void;
   onNavigateHome: (sectionId?: string) => void;
   onShopClick: () => void;
@@ -19,6 +20,7 @@ interface NavbarProps {
 
 export const Navbar: React.FC<NavbarProps> = ({
   onBookConsult,
+  onNavigateAbout,
   onNavigateFranchise,
   onNavigateHome,
   onShopClick,
@@ -48,6 +50,12 @@ export const Navbar: React.FC<NavbarProps> = ({
     setMobileOpen(false);
     setCareOpen(false);
     onNavigateHome(sectionId);
+  };
+
+  const handleAboutLink = () => {
+    setMobileOpen(false);
+    setCareOpen(false);
+    onNavigateAbout();
   };
 
   return (
@@ -154,10 +162,10 @@ export const Navbar: React.FC<NavbarProps> = ({
           </div>
 
           <a
-            href="/#about"
+            href="/about"
             onClick={(e) => {
               e.preventDefault();
-              handleSectionLink('about');
+              handleAboutLink();
             }}
             className="hover:text-[#7a1f1f] transition-colors"
           >
@@ -232,7 +240,9 @@ export const Navbar: React.FC<NavbarProps> = ({
               <button
                 key={item.id}
                 type="button"
-                onClick={() => handleSectionLink(item.id)}
+                onClick={() =>
+                  item.id === 'about' ? handleAboutLink() : handleSectionLink(item.id)
+                }
                 className="w-full text-left px-3 py-3 rounded-xl text-[15px] font-medium text-[#261214] hover:bg-[#fdf8f5] flex items-center justify-between"
               >
                 <span>{item.label}</span>

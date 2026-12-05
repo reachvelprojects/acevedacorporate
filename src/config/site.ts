@@ -82,8 +82,8 @@ export const SITE_CONFIG = {
     helplinePrimary: '+91 99942 11666',
     helplineSecondary: '+91 99942 44111',
     whatsappNumber: '919994211666',
-    email: 'info@theebg.com',
-    investorEmail: 'info@theebg.com',
+    email: 'info@aceveda.co',
+    investorEmail: 'info@aceveda.co',
     hours: 'Mon – Sat, 10:00 AM – 7:00 PM IST',
     corporateAddress:
       'Knowledge City, 12th Floor, Dallas Center, Hitech City Main Rd, Silpa Gram Craft Village, Madhapur, Rai Durg, Hyderabad, Telangana 500032',
