@@ -1,7 +1,7 @@
 {
   "rewrites": [
     {
-      "source": "/((?!assets/|robots\\.txt|sitemap\\.xml|llms\\.txt|manifest\\.webmanifest).*)",
+      "source": "/((?!api/|assets/|robots\\.txt|sitemap\\.xml|llms\\.txt|manifest\\.webmanifest).*)",
       "destination": "/index.html"
     }
   ],

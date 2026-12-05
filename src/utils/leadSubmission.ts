@@ -47,10 +47,52 @@ export function buildMailtoHref(payload: LeadSubmissionPayload): string {
   )}&body=${encodeURIComponent(lines.join('\n'))}`;
 }
 
-/** Submit a lead payload via FormSubmit AJAX directly to info@aceveda.co. */
+/**
+ * Submit a lead payload:
+ * 1. First attempts our authenticated Vercel SMTP endpoint (/api/send-lead), which emails
+ *    directly from info@aceveda.co to info@aceveda.co via GoDaddy Titan SMTP (Primary Inbox).
+ * 2. If SMTP isn't configured yet on the host (HTTP 503/404/fallback), seamlessly falls back
+ *    to FormSubmit AJAX so leads are still delivered without interruption.
+ */
 export async function submitLeadEmail(
   payload: LeadSubmissionPayload
 ): Promise<LeadSubmissionResult> {
+  const sourceUrl =
+    typeof window !== 'undefined' ? window.location.href : 'https://www.aceveda.co/';
+
+  // 1. Primary path: First-party Vercel SMTP endpoint (authenticated via Titan SMTP)
+  try {
+    const smtpRes = await fetch('/api/send-lead', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Accept: 'application/json',
+      },
+      body: JSON.stringify({
+        ...payload,
+        sourceUrl,
+      }),
+    });
+
+    const smtpJson = (await smtpRes.json().catch(() => null)) as {
+      ok?: boolean;
+      fallback?: boolean;
+      error?: string;
+    } | null;
+
+    if (smtpRes.ok && smtpJson?.ok) {
+      return { ok: true };
+    }
+
+    // If /api/send-lead explicitly rejected invalid input (400), return the validation error
+    if (smtpRes.status === 400 && smtpJson?.error) {
+      return { ok: false, error: smtpJson.error };
+    }
+  } catch {
+    // Fall through to FormSubmit backup
+  }
+
+  // 2. Fallback path: FormSubmit AJAX relay
   const endpoint = `https://formsubmit.co/ajax/${SITE_CONFIG.contact.email}`;
   const subject = `[${SUBJECT_LABELS[payload.kind]}] ${payload.name.trim()}${
     payload.city?.trim() ? ` (${payload.city.trim()})` : ''
@@ -64,10 +106,7 @@ export async function submitLeadEmail(
     'Phone / WhatsApp': payload.phone.trim(),
     Email: payload.email?.trim() || 'Not provided',
     City: payload.city?.trim() || 'Not specified',
-    'Submitted Page':
-      typeof window !== 'undefined'
-        ? window.location.href
-        : 'https://www.aceveda.co',
+    'Submitted Page': sourceUrl,
   };
 
   if (payload.email?.trim()) {
