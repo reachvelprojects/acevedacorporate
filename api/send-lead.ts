@@ -73,7 +73,7 @@ export default async function handler(req: ApiRequest, res: ApiResponse): Promis
 
   const smtpPass = process.env.SMTP_PASS || process.env.TITAN_EMAIL_PASSWORD;
   const smtpUser = process.env.SMTP_USER || 'info@aceveda.co';
-  const smtpHost = process.env.SMTP_HOST || 'smtp.titan.email';
+  const configuredHost = process.env.SMTP_HOST?.trim();
   const smtpPort = Number(process.env.SMTP_PORT || 465);
   const toEmail = process.env.LEAD_TO_EMAIL || 'info@aceveda.co';
 
@@ -158,33 +158,49 @@ export default async function handler(req: ApiRequest, res: ApiResponse): Promis
     </div>
   `;
 
-  try {
-    const transporter = nodemailer.createTransport({
-      host: smtpHost,
-      port: smtpPort,
-      secure: smtpPort === 465,
-      auth: {
-        user: smtpUser,
-        pass: smtpPass,
-      },
-    });
+  const candidateHosts = configuredHost
+    ? [configuredHost]
+    : ['smtpout.secureserver.net', 'smtp.titan.email'];
 
-    await transporter.sendMail({
-      from: `"Aceveda Website" <${smtpUser}>`,
-      to: toEmail,
-      replyTo: email && email.includes('@') ? email : undefined,
-      subject,
-      text: textBody,
-      html: htmlBody,
-    });
+  let lastError: unknown = null;
 
-    res.status(200).json({ ok: true });
-  } catch (err) {
-    console.error('SMTP send failed:', err);
-    res.status(502).json({
-      ok: false,
-      fallback: true,
-      error: 'Direct SMTP delivery failed.',
-    });
+  for (const host of candidateHosts) {
+    try {
+      const transporter = nodemailer.createTransport({
+        host,
+        port: smtpPort,
+        secure: smtpPort === 465,
+        connectionTimeout: 8000,
+        greetingTimeout: 8000,
+        auth: {
+          user: smtpUser,
+          pass: smtpPass,
+        },
+      });
+
+      await transporter.sendMail({
+        from: `"Aceveda Website" <${smtpUser}>`,
+        to: toEmail,
+        replyTo: email && email.includes('@') ? email : undefined,
+        subject,
+        text: textBody,
+        html: htmlBody,
+      });
+
+      res.status(200).json({ ok: true, host });
+      return;
+    } catch (err) {
+      lastError = err;
+      console.error(`SMTP send failed on ${host}:`, err);
+    }
   }
+
+  const errObj = (lastError || {}) as { code?: string; responseCode?: number; message?: string };
+  res.status(502).json({
+    ok: false,
+    fallback: true,
+    error: 'Direct SMTP delivery failed.',
+    code: errObj.code || errObj.responseCode || 'SMTP_ERROR',
+    detail: typeof errObj.message === 'string' ? errObj.message.slice(0, 180) : undefined,
+  });
 }
